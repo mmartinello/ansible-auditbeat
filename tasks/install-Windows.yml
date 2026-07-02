@@ -1,0 +1,67 @@
+---
+- name: Check if Auditbeat service exists
+  when: not auditbeat_reinstall and not auditbeat_upgrade
+  block:
+    - name: Get Auditbeat service information
+      ansible.windows.win_service_info:
+        name: auditbeat
+      register: auditbeat_service
+      failed_when: false
+
+    - name: Extract installed Auditbeat version
+      ansible.builtin.set_fact:
+        auditbeat_installed_version: "{{ auditbeat_service.services[0].path | regex_search('[0-9]+\\.[0-9]+\\.[0-9]+') }}"
+      when:
+        - auditbeat_service.exists
+        - auditbeat_service.services | length > 0
+        - not auditbeat_reinstall
+        - not auditbeat_upgrade
+        - (auditbeat_service.services[0].path | regex_search('[0-9]+\\.[0-9]+\\.[0-9]+')) is not none
+
+- name: Get latest Auditbeat version from available versions from Elastic repository
+  ansible.builtin.include_tasks: install-get-version.yml
+  vars:
+    elastic_service_name: auditbeat
+    elastic_major_version: "{{ auditbeat_major_version }}"
+    elastic_version_var_name: auditbeat_latest_version
+  when:
+    - auditbeat_reinstall or auditbeat_upgrade or (not auditbeat_service.exists and not auditbeat_version | default(false))
+
+- name: Debug auditbeat_service
+  ansible.builtin.debug:
+    msg: "Auditbeat service variable: {{ auditbeat_service }}"
+
+- name: Get Auditbeat version from installed version
+  ansible.builtin.set_fact:
+    auditbeat_version: "{{ auditbeat_installed_version }}"
+  when:
+    - auditbeat_service.exists | default(false)
+    - auditbeat_service.services | length > 0
+    - auditbeat_installed_version is defined
+    - not auditbeat_reinstall
+    - not auditbeat_upgrade
+
+- name: Get Auditbeat version from latest version
+  ansible.builtin.set_fact:
+    auditbeat_version: "{{ auditbeat_latest_version }}"
+  when:
+    - auditbeat_latest_version is defined
+    - not auditbeat_version | default(false) or auditbeat_reinstall or auditbeat_upgrade
+
+- name: Set Auditbeat variables
+  ansible.builtin.set_fact:
+    _auditbeat_msi_download_url: "{{ auditbeat_msi_download_url.replace('{{ auditbeat_version }}', auditbeat_version) }}"
+    _auditbeat_win_conf_path: "C:\\Program Files\\Elastic\\Beats\\{{ auditbeat_version }}\\auditbeat"
+
+- name: Install Auditbeat on Windows
+  when: not auditbeat_service.exists or auditbeat_reinstall or auditbeat_upgrade
+  block:
+    - name: Starting Auditbeat installation ...
+      ansible.builtin.debug:
+        msg: "Downloading Auditbeat version {{ auditbeat_version }} MSI from {{ _auditbeat_msi_download_url }} ..."
+
+    - name: Install Auditbeat on Windows
+      ansible.windows.win_package:
+        path: "{{ _auditbeat_msi_download_url }}"
+        arguments: /qn /norestart
+      notify: Restart Auditbeat on Windows

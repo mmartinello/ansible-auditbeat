@@ -1,0 +1,12 @@
+---
+- name: Install Elasticsearch repository
+  ansible.builtin.include_role:
+    name: mmartinello.elastic
+  vars:
+    elastic_major_version: "{{ auditbeat_major_version }}"
+
+- name: Install Auditbeat
+  ansible.builtin.apt:
+    name: auditbeat
+    state: present
+  notify: Restart Auditbeat

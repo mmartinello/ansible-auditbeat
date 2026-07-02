@@ -1,0 +1,7 @@
+---
+- name: Ensure Auditbeat is started and enabled on boot
+  ansible.builtin.service:
+    name: auditbeat
+    state: started
+    enabled: "{{ auditbeat_enable_on_boot }}"
+  when: ansible_system == "Linux"

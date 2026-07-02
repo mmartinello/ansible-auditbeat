@@ -1,0 +1,19 @@
+---
+- name: Configure Auditbeat
+  ansible.builtin.template:
+    src: templates/auditbeat.yml.j2
+    dest: "{{ auditbeat_conf_path }}/auditbeat.yml"
+    mode: '0644'
+  notify: Restart Auditbeat
+
+- name: Setup Index and other Elasticsearch stuff
+  ansible.builtin.command:
+    cmd: auditbeat setup --index-management
+  changed_when: false
+  when: auditbeat_setup_index
+
+- name: Setup Kibana Dashboards
+  ansible.builtin.command:
+    cmd: auditbeat setup --dashboards
+  changed_when: false
+  when: auditbeat_setup_dashboards

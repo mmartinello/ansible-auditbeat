@@ -1,3 +1,51 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# defaults file for mmartinello.auditbeat
+# Auditbeat major version to be installed
+auditbeat_major_version: 8
+
+# Auditbeat version to be installed
+# If not set, the latest stable version will be searched and installed
+auditbeat_version: null
+
+# Reinstall service if already installed
+auditbeat_reinstall: false
+
+# Upgrade service if already installed (alias for auditbeat_reinstall)
+auditbeat_upgrade: false
+
+# Enable Auditbeat starting on boot
+auditbeat_enable_on_boot: true
+
+# Path configuration (Linux)
+auditbeat_conf_path: /etc/auditbeat
+
+# Kibana host
+auditbeat_kibana_host: "localhost:5601"
+
+# Kibana Space ID
+auditbeat_kibana_space_id: ""
+
+# Elasticsearch output configuration
+auditbeat_elasticsearch_output_enabled: true
+auditbeat_elasticsearch_hosts: ['localhost:9200']
+auditbeat_elasticsearch_protocol:
+auditbeat_elasticsearch_username:
+auditbeat_elasticsearch_password:
+
+# Logstash output configuration
+auditbeat_logstash_output_enabled: false
+auditbeat_logstash_certificate_authorities:
+auditbeat_logstash_ssl_certificate_path:
+auditbeat_logstash_ssl_key_path:
+
+# Setup index and dashboards
+auditbeat_setup_index: false
+auditbeat_setup_dashboards: false
+
+# Setup index lifecycle management (ILM)
+auditbeat_setup_ilm_check_exists: true
+
+# MSI download URL
+auditbeat_msi_download_url: "https://artifacts.elastic.co/downloads/beats/auditbeat/auditbeat-{{ auditbeat_version }}-windows-x86_64.msi"
+
+# Auditbeat service name
+auditbeat_service_name: auditbeat

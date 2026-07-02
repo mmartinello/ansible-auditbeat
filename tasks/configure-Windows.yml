@@ -1,0 +1,16 @@
+---
+- name: Configure Auditbeat on Windows
+  ansible.windows.win_template:
+    src: templates/auditbeat-Windows.yml.j2
+    dest: "{{ _auditbeat_win_conf_path }}/auditbeat.yml"
+  notify: Restart Auditbeat on Windows
+
+- name: Setup Index and other Elasticsearch stuff on Windows
+  ansible.windows.win_shell:
+    cmd: auditbeat setup --index-management
+  when: auditbeat_setup_index
+
+- name: Setup Kibana Dashboards on Windows
+  ansible.windows.win_shell:
+    cmd: auditbeat setup --dashboards
+  when: auditbeat_setup_dashboards
